@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chubby Group · Delivery Board</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --line:#e8eaed;
+    --ink:#20222a; --sub:#5f636b; --mut:#9297a0;
+    --brand:#E4006E; --brand-dark:#b80059; --brand-bg:#fdeaf3;
+    --green-bg:#fdeaf3; --green:#b80059;
+    --blue-bg:#edeef1; --blue:#33353c;
+    --gray-bg:#eef0f2; --gray:#6b7079;
+    --amber-bg:#fdf0d9; --amber:#8a5a0b;
+    --pink-bg:#fdeaf3; --pink:#b80059;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:28px 22px 60px;}
+
+  .hero{background:var(--brand-bg); border-radius:16px; padding:26px 30px; margin-bottom:20px;}
+  .hero-top{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap;}
+  .hero h1{margin:0; font-size:24px; font-weight:600; color:var(--brand-dark);}
+  .hero .sub{font-size:14px; color:#9a2f68; margin-top:6px; max-width:640px;}
+  .hero .sub b{color:var(--brand);}
+  .rightcol{display:flex; flex-direction:column; align-items:flex-end; gap:10px;}
+  .langtoggle{display:inline-flex; background:#fff; border-radius:20px; padding:3px; gap:2px;}
+  .langtoggle button{border:none; background:transparent; color:var(--sub); font-size:12.5px;
+    padding:5px 13px; border-radius:16px; cursor:pointer; font-family:inherit;}
+  .langtoggle button.on{background:var(--brand); color:#fff; font-weight:600;}
+  .live{display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--brand-dark);
+    background:#fff; border-radius:20px; padding:6px 13px;}
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--brand); display:inline-block;}
+
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:22px;}
+  .kpi{background:#fff; border-radius:11px; padding:16px 18px;}
+  .kpi.big{outline:2px solid #f6b8d5;}
+  .kpi .lab{font-size:12.5px; color:var(--sub);}
+  .kpi .num{font-size:30px; font-weight:600; margin-top:2px; line-height:1.1;}
+  .kpi .hint{font-size:11.5px; color:var(--mut); margin-top:3px;}
+
+  .block-title{font-size:16px; font-weight:600; margin:30px 0 16px;}
+
+  .timeline{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:26px 26px 22px; overflow-x:auto;}
+  .tl-inner{min-width:760px;}
+  .tl-dates{display:flex;}
+  .tl-dates .cell{flex:1; text-align:center; font-size:14px; font-weight:600; color:var(--green);}
+  .tl-track{position:relative; display:flex; margin:10px 0 12px;}
+  .tl-track .line{position:absolute; left:6%; right:6%; top:50%; height:2px; background:#f6c9de;}
+  .tl-track .cell{flex:1; display:flex; justify-content:center; position:relative; z-index:1;}
+  .tl-track .pt{width:15px; height:15px; border-radius:50%; background:var(--brand); border:3px solid #fff; box-shadow:0 0 0 1px #f6b8d5;}
+  .tl-bodies{display:flex;}
+  .tl-bodies .cell{flex:1; padding:0 8px; text-align:center;}
+  .tl-bodies .item{font-size:12px; color:var(--sub); line-height:1.5;}
+  .tl-bodies .mod{display:inline-block; font-size:11px; color:var(--green); font-weight:600;}
+
+  .modcard{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:6px 20px 4px; margin-bottom:14px;}
+  .modcard.dim{background:#fbfbfc;}
+  .mod-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 2px 12px; border-bottom:1px solid var(--line);}
+  .mod-name{font-size:16px; font-weight:600;}
+  .mod-meta{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .chip{font-size:11.5px; padding:2px 9px; border-radius:20px;}
+  .chip.g{background:var(--green-bg); color:var(--green);}
+  .chip.b{background:var(--blue-bg); color:var(--blue);}
+  .chip.o{background:var(--gray-bg); color:var(--gray);}
+  .opt-flag{font-size:11.5px; color:var(--mut);}
+
+  .row{display:flex; align-items:center; gap:12px; padding:12px 2px; border-bottom:1px solid #f1f2f4;}
+  .row:last-child{border-bottom:none;}
+  .row.optrow{opacity:.6;}
+  .pri{flex:none; font-size:11px; font-weight:600; padding:2px 8px; border-radius:6px; width:30px; text-align:center;}
+  .p0{background:var(--pink-bg); color:var(--pink);}
+  .p1{background:var(--amber-bg); color:var(--amber);}
+  .p2{background:var(--gray-bg); color:var(--gray);}
+  .desc{flex:1; font-size:13.5px; min-width:0;}
+  .status{flex:none; font-size:12px; font-weight:500; width:82px; text-align:center;}
+  .s-live{color:var(--green);}
+  .s-dev{color:var(--blue);}
+  .s-opt{color:var(--mut); font-weight:400;}
+  .s-skip{color:var(--mut); font-weight:400;}
+  .sugg{display:block; font-size:12px; color:var(--amber); margin-top:5px; line-height:1.5;}
+  .sugg b{font-weight:600;}
+  .date{flex:none; width:82px; text-align:right; font-size:12.5px; color:var(--sub);}
+  .brand{flex:none; width:110px; text-align:right; font-size:12px; color:var(--mut);}
+
+  .foot{text-align:center; font-size:12.5px; color:var(--mut); margin-top:32px;}
+  @media(max-width:720px){
+    .kpis{grid-template-columns:repeat(2,1fr);}
+    .brand,.date{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <h1 data-en="Chubby Group · Delivery Board">Chubby Group · 需求交付看板</h1>
+        <div class="sub" data-en="Over the past two months, we've delivered <b>9</b> core features for Chubby Group, with <b>10</b> more actively in development. Chubby Club membership login and rewards are now live across Kiosk, Online Ordering, and the Customer Pickup Screen.">近两个月，我们为 Chubby Group 持续交付 <b>9 项</b>核心需求，同时有 <b>10 项</b>正在紧锣密鼓开发中——Chubby Club 会员体系的登录注册与福利权益，已在 Kiosk、线上点餐、叫号屏等多端陆续上线并投入使用。</div>
+      </div>
+      <div class="rightcol">
+        <div class="langtoggle">
+          <button id="btn-zh" class="on" onclick="setLang('zh')">中</button>
+          <button id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+        <div class="live" data-en='<span class="dot"></span>Updated 2026-08-05'><span class="dot"></span>更新于 2026-08-05</div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="lab" data-en="Total requests">需求总数</div><div class="num">29</div><div class="hint" data-en="Across 8 modules">覆盖 8 个产品模块</div></div>
+      <div class="kpi big"><div class="lab" data-en="Delivered">已上线</div><div class="num" style="color:var(--green);">9</div><div class="hint" data-en="Core features live">核心功能已交付使用</div></div>
+      <div class="kpi"><div class="lab" data-en="In development">开发中</div><div class="num" style="color:var(--blue);">10</div><div class="hint" data-en="In progress, rolling out">正在推进，陆续上线</div></div>
+      <div class="kpi"><div class="lab" data-en="Backlog">待启动</div><div class="num muted" style="color:var(--mut);">9</div><div class="hint" data-en="UX optimizations, to schedule">体验优化项，待排期</div></div>
+    </div>
+  </div>
+
+  <div class="block-title" data-en="Delivery timeline">交付时间线</div>
+  <div class="timeline">
+    <div class="tl-inner">
+      <div class="tl-dates">
+        <div class="cell">6/22</div><div class="cell">7/6</div><div class="cell">7/20</div><div class="cell">7/27</div><div class="cell">7/28</div><div class="cell">8/3</div>
+      </div>
+      <div class="tl-track">
+        <div class="line"></div>
+        <div class="cell"><span class="pt"></span></div>
+        <div class="cell"><span class="pt"></span></div>
+        <div class="cell"><span class="pt"></span></div>
+        <div class="cell"><span class="pt"></span></div>
+        <div class="cell"><span class="pt"></span></div>
+        <div class="cell"><span class="pt"></span></div>
+      </div>
+      <div class="tl-bodies">
+        <div class="cell"><div class="item" data-en='<span class="mod">Kiosk</span><br>Member tier &amp; type display'><span class="mod">Kiosk</span><br>会员等级与类型信息展示</div></div>
+        <div class="cell"><div class="item" data-en='<span class="mod">Kiosk</span><br>Redeem points for dishes'><span class="mod">Kiosk</span><br>会员积分兑换菜品</div></div>
+        <div class="cell"><div class="item" data-en='<span class="mod">Kiosk · Online Ordering</span><br>Member pricing · Login/signup · Points redemption (3)'><span class="mod">Kiosk · 线上点餐</span><br>会员价展示 · 登录注册 · 积分兑换（3 项）</div></div>
+        <div class="cell"><div class="item" data-en='<span class="mod">Online Ordering</span><br>Member pricing display'><span class="mod">线上点餐</span><br>会员价展示</div></div>
+        <div class="cell"><div class="item" data-en='<span class="mod">Online Ordering</span><br>Launch · Chubby Club APP integrated with Chowbus'><span class="mod">线上点餐</span><br>Online Ordering 上线 · Chubby Club APP 打通 Chowbus</div></div>
+        <div class="cell"><div class="item" data-en='<span class="mod">Customer Pickup Screen</span><br>Order number + guest name'><span class="mod">叫号屏</span><br>展示订单号 + 客人姓名</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block-title" data-en="By product module">按产品模块查看</div>
+
+  <div class="modcard">
+    <div class="mod-head"><span class="mod-name" data-en="Customer Pickup Screen">叫号屏</span><div class="mod-meta"><span class="chip g" data-en="Delivered 1">已上线 1</span><span class="chip b" data-en="In dev 1">开发中 1</span></div></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Customer Pickup Screen shows both order number and guest name">叫号屏需同时展示订单号和客人姓名</span><span class="status s-live" data-en="Delivered">已上线</span><span class="date">8/3</span><span class="brand">Chubby Bowls</span></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Customer Pickup Screen shows Chubby Club member badge">叫号屏需展示 Chubby Club 会员标识</span><span class="status s-dev" data-en="In dev">开发中</span><span class="date" data-en="Est. 8/17">预计 8/17</span><span class="brand">Chubby Bowls</span></div>
+  </div>
+
+  <div class="modcard">
+    <div class="mod-head"><span class="mod-name">Kiosk</span><div class="mod-meta"><span class="chip g" data-en="Delivered 3">已上线 3</span><span class="chip b" data-en="In dev 3">开发中 3</span><span class="chip o" data-en="Opt. 1">优化 1</span><span class="chip o" data-en="Not planned 1">暂不开发 1</span></div></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Kiosk displays Chubby Club member tier &amp; type">Kiosk 支持展示 Chubby Club 会员等级、类型信息</span><span class="status s-live" data-en="Delivered">已上线</span><span class="date">6/22</span><span class="brand">Chubby Bowls</span></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Kiosk lets members redeem points for dishes">Kiosk 支持 Chubby Club 会员用积分兑换菜品</span><span class="status s-live" data-en="Delivered">已上线</span><span class="date">7/6</span><span class="brand">Chubby Bowls</span></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Kiosk displays Chubby member pricing">Kiosk 支持展示 Chubby 的会员价</span><span class="status s-live" data-en="Delivered">已上线</span><span class="date">7/20</span><span class="brand">Chubby Bowls</span></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Kiosk limits qty of member-priced items per cart add">Kiosk 支持限制会员价菜品单次加入购物车数量</span><span class="status s-dev" data-en="In dev">开发中</span><span class="date" data-en="Est. 8/10">预计 8/10</span><span class="brand">Mr Chubby</span></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Kiosk supports separate Dine-In and Takeout menus">Kiosk 支持「Dine In」和「Takeout」两套菜单</span><span class="status s-dev" data-en="In dev">开发中</span><span class="date">—</span><span class="brand">Mr Chubby</span></div>
+    <div class="row"><span class="pri p1">P1</span><span class="desc" data-en="Kiosk supports Chubby member login verification (OTP)">Kiosk 支持 Chubby 会员登录身份验证（OTP）</span><span class="status s-dev" data-en="In dev">开发中</span><span class="date">—</span><span class="brand">Mr Chubby</span></div>
+    <div class="row optrow"><span class="pri p2">P2</span><span class="desc" data-en="Kiosk supports coupon use for Chubby Club members">Kiosk 支持 Chubby Club 会员使用优惠券</span><span class="status s-opt" data-en="Backlog">待启动</span><span class="date">—</span><span class="brand">Chubby Bowls</span></div>
+    <div class="row optrow"><span class="pri p2">P2</span><span class="desc"><span class="desc-main" data-en="Kiosk offers a first-order personal meal discount for newly registered members, with companions getting member pricing (up to 3 people)">Kiosk 支持新注册会员首单个人餐费减免，同伴享受会员价（最多 3 人）</span><span class="sugg" data-en="<b>Suggestion:</b> deliver the same perk via sign-up bonus points + points-for-dishes redemption, reusing existing live capabilities."><b>建议：</b>可通过「注册送积分 + 积分兑换菜品」实现同等让利效果，复用已上线能力。</span></span><span class="status s-skip" data-en="Not planned">暂不开发</span><span class="date">—</span><span class="brand">Mr Chubby</span></div>
+  </div>
+
+  <div class="modcard">
+    <div class="mod-head"><span class="mod-name" data-en="Online Ordering">线上点餐</span><div class="mod-meta"><span class="chip g" data-en="Delivered 5">已上线 5</span><span class="chip b" data-en="In dev 1">开发中 1</span></div></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Online Ordering (pickup &amp; delivery) live across Chubby Group stores">Chubby Group 旗下门店 Online Ordering（pick up &amp; delivery）上线</span><span class="status s-live" data-en="Delivered">已上线</span><span class="date">7/28</span><span class="brand">—</span></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Chubby Club APP integrated with Chowbus Online Ordering">Chubby Club APP 支持 Chowbus 的 Online Ordering</span><span class="status s-live" data-en="Delivered">已上线</span><span class="date">7/28</span><span class="brand">—</span></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Online Ordering supports member login / signup">Online Ordering 支持 Chubby Club 会员的登录 / 注册</span><span class="status s-live" data-en="Delivered">已上线</span><span class="date">7/20</span><span class="brand">—</span></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Online Ordering lets members redeem points for dishes">Online Ordering 支持 Chubby Club 会员用积分兑换菜品</span><span class="status s-live" data-en="Delivered">已上线</span><span class="date">7/20</span><span class="brand">—</span></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="Online Ordering displays Chubby member pricing">Online Ordering 支持展示 Chubby 的会员价</span><span class="status s-live" data-en="Delivered">已上线</span><span class="date">7/27</span><span class="brand">—</span></div>
+    <div class="row"><span class="pri p1">P1</span><span class="desc" data-en="Online Ordering supports member login verification (OTP)">Online Ordering 支持 Chubby 会员登录身份验证（OTP）</span><span class="status s-dev" data-en="In dev">开发中</span><span class="date">—</span><span class="brand">—</span></div>
+  </div>
+
+  <div class="modcard">
+    <div class="mod-head"><span class="mod-name" data-en="QR ordering">扫码点餐</span><div class="mod-meta"><span class="chip b" data-en="In dev 3">开发中 3</span><span class="chip o" data-en="Opt. 1">优化 1</span></div></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="QR supports member login / signup">QR 支持 Chubby Club 会员的登录 / 注册</span><span class="status s-dev" data-en="In dev">开发中</span><span class="date">—</span><span class="brand">Chubby Tan</span></div>
+    <div class="row"><span class="pri p0">P0</span><span class="desc" data-en="QR displays Chubby member pricing">QR 支持展示 Chubby 的会员价</span><span class="status s-dev" data-en="In dev">开发中</span><span class="date">—</span><span class="brand">Chubby Tan</span></div>
+    <div class="row"><span class="pri p1">P1</span><span class="desc" data-en="QR supports member login verification (OTP)">QR 支持 Chubby 会员登录身份验证（OTP）</span><span class="status s-dev" data-en="In dev">开发中</span><span class="date">—</span><span class="brand">Chubby Tan</span></div>
+    <div class="row optrow"><span class="pri p2">P2</span><span class="desc" data-en="QR UI refinements">QR UI 优化</span><span class="status s-opt" data-en="Backlog">待启动</span><span class="date">—</span><span class="brand">Chubby Tan</span></div>
+  </div>
+
+  <div class="modcard">
+    <div class="mod-head"><span class="mod-name">POS</span><div class="mod-meta"><span class="chip b" data-en="In dev 1">开发中 1</span></div></div>
+    <div class="row"><span class="pri p1">P1</span><span class="desc" data-en="POS supports Chubby member login verification (OTP)">POS 支持 Chubby 会员登录身份验证（OTP）</span><span class="status s-dev" data-en="In dev">开发中</span><span class="date">—</span><span class="brand">—</span></div>
+  </div>
+
+  <div class="modcard">
+    <div class="mod-head"><span class="mod-name" data-en="Chain management">连锁管控</span><div class="mod-meta"><span class="chip b" data-en="In dev 1">开发中 1</span></div></div>
+    <div class="row"><span class="pri p1">P1</span><span class="desc" data-en="One account managing multiple store admins">一个账户支持多个门店超管</span><span class="status s-dev" data-en="In dev">开发中</span><span class="date">8/24</span><span class="brand">—</span></div>
+  </div>
+
+  <div class="modcard dim">
+    <div class="mod-head"><span class="mod-name" data-en="Integrations">第三方对接</span><div class="mod-meta"><span class="opt-flag" data-en="Optimization · planned">优化项 · 待排期</span><span class="chip o">2</span></div></div>
+    <div class="row optrow"><span class="pri p1">P1</span><span class="desc" data-en="Craftable integration">Craftable 整合</span><span class="status s-opt" data-en="Backlog">待启动</span><span class="date">—</span><span class="brand">—</span></div>
+    <div class="row optrow"><span class="pri p2">P2</span><span class="desc" data-en="Sage integration">Sage 整合</span><span class="status s-opt" data-en="Backlog">待启动</span><span class="date">—</span><span class="brand">—</span></div>
+  </div>
+
+  <div class="modcard dim">
+    <div class="mod-head"><span class="mod-name" data-en="Staff management">员工管理</span><div class="mod-meta"><span class="opt-flag" data-en="Optimization · planned">优化项 · 待排期</span><span class="chip o">5</span></div></div>
+    <div class="row optrow"><span class="pri p2">P2</span><span class="desc" data-en="Clock-out prompt letting staff confirm Rest Break / Meal Break waiver">打下班卡增加告知，允许员工确认自己的 Rest Break / Meal Break Waiver</span><span class="status s-opt" data-en="Backlog">待启动</span><span class="date">—</span><span class="brand">—</span></div>
+    <div class="row optrow"><span class="pri p2">P2</span><span class="desc" data-en="CA Meal Break compliance check &amp; Meal Premium calculation">优化加州 Meal Break 法规自动校验及 Meal Premium 计算</span><span class="status s-opt" data-en="Backlog">待启动</span><span class="date">—</span><span class="brand">Chubby Skewer</span></div>
+    <div class="row optrow"><span class="pri p2">P2</span><span class="desc" data-en="NY Spread of Hours calculation">优化纽约州 Spread of Hours 计算</span><span class="status s-opt" data-en="Backlog">待启动</span><span class="date">—</span><span class="brand">Chubby Skewer</span></div>
+    <div class="row optrow"><span class="pri p2">P2</span><span class="desc" data-en="State-configurable Labor Law templates">优化按州配置 Labor Law Template</span><span class="status s-opt" data-en="Backlog">待启动</span><span class="date">—</span><span class="brand">Chubby Skewer</span></div>
+    <div class="row optrow"><span class="pri p2">P2</span><span class="desc" data-en="Streamlined discount-permission setup">优化折扣权限配置流程</span><span class="status s-opt" data-en="Backlog">待启动</span><span class="date">—</span><span class="brand">Chubby Skewer</span></div>
+  </div>
+
+  <div class="foot" data-en="Chubby Group × Chowbus · Delivery Board · Data as of 2026-08-05">Chubby Group × Chowbus · 需求交付看板 · 数据截至 2026-08-05</div>
+
+</div>
+
+<script>
+  document.querySelectorAll('[data-en]').forEach(function(el){ el.dataset.zh = el.innerHTML; });
+  function setLang(lang){
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      el.innerHTML = (lang === 'en') ? el.dataset.en : el.dataset.zh;
+    });
+    document.getElementById('btn-zh').classList.toggle('on', lang === 'zh');
+    document.getElementById('btn-en').classList.toggle('on', lang === 'en');
+    document.documentElement.lang = (lang === 'en') ? 'en' : 'zh-CN';
+  }
+</script>
+</body>
+</html>
